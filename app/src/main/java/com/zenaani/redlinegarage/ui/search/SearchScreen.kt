@@ -7,16 +7,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -25,6 +29,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
@@ -33,7 +38,11 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.zenaani.redlinegarage.core.components.BikeCard
 import com.zenaani.redlinegarage.core.components.RedlineSearchBar
+import com.zenaani.redlinegarage.data.dto.ModelDto
+import com.zenaani.redlinegarage.data.dto.ModelPagedDto
+import com.zenaani.redlinegarage.ui.home.ContentState
 import com.zenaani.redlinegarage.ui.theme.BodoniModa
 import com.zenaani.redlinegarage.ui.theme.Inter
 
@@ -46,6 +55,7 @@ private val PopularSearches = listOf(
 @Composable
 fun SearchScreen(
     viewModel: SearchViewModel = hiltViewModel(),
+    onItemClick: (Int) -> Unit = {},
 ) {
     val uiState by viewModel.uiState.collectAsStateWithLifecycle()
 
@@ -54,6 +64,7 @@ fun SearchScreen(
         onQueryChange = viewModel::onQueryChange,
         onSearch = viewModel::onSearch,
         onClear = viewModel::onClearQuery,
+        onItemClick = onItemClick,
     )
 }
 
@@ -64,20 +75,22 @@ private fun SearchScreenContent(
     onQueryChange: (String) -> Unit,
     onSearch: (String) -> Unit,
     onClear: () -> Unit,
+    onItemClick: (Int) -> Unit,
 ) {
+    val navBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+
     Column(
         modifier = Modifier
             .fillMaxSize()
             .background(MaterialTheme.colorScheme.background)
             .statusBarsPadding()
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp),
     ) {
         Spacer(modifier = Modifier.height(16.dp))
 
         Text(
             text = "SEARCH",
-            fontSize = 22.sp,
+            fontSize = 28.sp,
             color = Color.White,
             fontFamily = BodoniModa,
             fontWeight = FontWeight.Bold,
@@ -99,51 +112,128 @@ private fun SearchScreenContent(
             onClear = onClear,
         )
 
-        Spacer(modifier = Modifier.height(24.dp))
+        Spacer(modifier = Modifier.height(20.dp))
 
-        if (uiState.query.isBlank()) {
-            Text(
-                text = "POPULAR SEARCHES",
-                fontSize = 10.sp,
-                color = Color(0xFF949494),
-                fontWeight = FontWeight.Medium,
-                letterSpacing = 2.sp,
-            )
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth(),
+        ) {
+            when {
+                uiState.query.isBlank() -> {
+                    Column {
+                        Text(
+                            text = "POPULAR SEARCHES",
+                            fontSize = 10.sp,
+                            color = Color(0xFF949494),
+                            fontWeight = FontWeight.Medium,
+                            letterSpacing = 2.sp,
+                        )
 
-            Spacer(modifier = Modifier.height(12.dp))
+                        Spacer(modifier = Modifier.height(12.dp))
 
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                PopularSearches.forEach { suggestion ->
-                    SearchSuggestionChip(
-                        label = suggestion,
-                        onClick = {
-                            onQueryChange(suggestion)
-                            onSearch(suggestion)
-                        },
+                        FlowRow(
+                            modifier = Modifier.fillMaxWidth(),
+                            horizontalArrangement = Arrangement.spacedBy(8.dp),
+                            verticalArrangement = Arrangement.spacedBy(8.dp),
+                        ) {
+                            PopularSearches.forEach { suggestion ->
+                                SearchPillChip(
+                                    label = suggestion,
+                                    onClick = { onSearch(suggestion) },
+                                )
+                            }
+                        }
+                    }
+                }
+
+                uiState.searchState is ContentState.Loading -> {
+                    CircularProgressIndicator(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .padding(top = 36.dp),
                     )
                 }
-            }
-        } else {
-            Text(
-                text = "RESULTS FOR \"${uiState.query.trim().uppercase()}\"",
-                fontSize = 10.sp,
-                color = Color(0xFF949494),
-                fontWeight = FontWeight.Medium,
-                letterSpacing = 2.sp,
-            )
-        }
 
-        Spacer(modifier = Modifier.navigationBarsPadding())
-        Spacer(modifier = Modifier.height(108.dp))
+                uiState.searchState is ContentState.Error -> {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .padding(top = 24.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally,
+                    ) {
+                        Text(
+                            text = uiState.searchState.message,
+                            fontFamily = Inter,
+                            fontSize = 13.sp,
+                            color = Color(0xFF949494),
+                        )
+                        Spacer(modifier = Modifier.height(12.dp))
+                        SearchPillChip(
+                            label = "Retry",
+                            onClick = { onSearch(uiState.query) },
+                        )
+                    }
+                }
+
+                uiState.searchState is ContentState.Success -> {
+                    val results = uiState.searchResults?.content.orEmpty()
+                    if (results.isEmpty()) {
+                        Column(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(top = 24.dp),
+                        ) {
+                            Text(
+                                text = "NO MATCHES FOUND",
+                                fontSize = 10.sp,
+                                color = Color(0xFF949494),
+                                fontWeight = FontWeight.Medium,
+                                letterSpacing = 2.sp,
+                            )
+                            Spacer(modifier = Modifier.height(6.dp))
+                            Text(
+                                text = "Try searching another model, variant, or segment.",
+                                fontFamily = Inter,
+                                fontSize = 13.sp,
+                                color = Color(0xFF707078),
+                            )
+                        }
+                    } else {
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            contentPadding = PaddingValues(bottom = 108.dp + navBarBottomPadding),
+                            verticalArrangement = Arrangement.spacedBy(12.dp),
+                        ) {
+                            item {
+                                Text(
+                                    text = "${results.size} RESULTS FOR \"${(uiState.submittedQuery ?: uiState.query).trim().uppercase()}\"",
+                                    fontSize = 10.sp,
+                                    color = Color(0xFF949494),
+                                    fontWeight = FontWeight.Medium,
+                                    letterSpacing = 2.sp,
+                                    modifier = Modifier.padding(bottom = 4.dp),
+                                )
+                            }
+                            items(results, key = { it.id }) { bike ->
+                                BikeCard(
+                                    brand = "",
+                                    model = bike.modelName,
+                                    segment = bike.segment,
+                                    variant = bike.variant,
+                                    onClick = { onItemClick(bike.id) },
+                                )
+                            }
+                        }
+                    }
+                }
+            }
+        }
     }
 }
 
 @Composable
-private fun SearchSuggestionChip(
+private fun SearchPillChip(
     label: String,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
@@ -171,11 +261,30 @@ private fun SearchSuggestionChip(
 @Preview(showBackground = true, backgroundColor = 0xFF0B0B0E)
 @Composable
 private fun SearchScreenPreview() {
-    var state by remember { mutableStateOf(SearchUiState()) }
+    var state by remember {
+        mutableStateOf(
+            SearchUiState(
+                query = "CB300R",
+                submittedQuery = "CB300R",
+                searchResults = ModelPagedDto(
+                    content = listOf(
+                        ModelDto(id = 1, modelName = "CB300R", variant = "Standard", segment = "Naked Sport"),
+                    ),
+                    last = true,
+                    page = 0,
+                    pageSize = 20,
+                    totalElements = 1,
+                    totalPages = 1,
+                ),
+                searchState = ContentState.Success,
+            )
+        )
+    }
     SearchScreenContent(
         uiState = state,
         onQueryChange = { state = state.copy(query = it) },
         onSearch = { state = state.copy(submittedQuery = it) },
         onClear = { state = SearchUiState() },
+        onItemClick = {},
     )
 }

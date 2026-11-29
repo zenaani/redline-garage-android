@@ -65,4 +65,13 @@ class BrandRepository @Inject constructor(private val apiService: ApiService) {
         }
     }
 
+    suspend fun search(query: String) : Result<ModelPagedDto> = runCatching {
+        val response = apiService.search(query)
+        if(response.isSuccessful) {
+            response.body() ?: throw Exception("Response body is null")
+        } else {
+            throw Exception("API Error: ${response.code()}")
+        }
+    }
+
 }

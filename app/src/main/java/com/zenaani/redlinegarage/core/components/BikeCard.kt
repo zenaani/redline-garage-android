@@ -28,7 +28,7 @@ import com.zenaani.redlinegarage.ui.theme.BodoniModa
 @Composable
 fun BikeCard(modifier: Modifier = Modifier, brand: String, model: String, segment: String, variant: String, onClick: () -> Unit) {
     Card(
-        modifier = Modifier
+        modifier = modifier
             .fillMaxWidth(),
         shape = RoundedCornerShape(4.dp),
         colors = CardDefaults.cardColors(containerColor = Color.Black),
@@ -46,14 +46,16 @@ fun BikeCard(modifier: Modifier = Modifier, brand: String, model: String, segmen
             Column(
                 modifier = Modifier.padding(8.dp)
             ) {
-                Text(
-                    brand,
-                    fontSize = 10.sp,
-                    color = Color.White,
-                    fontWeight = FontWeight.ExtraLight,
-                    letterSpacing = 3.sp
-                )
-                Spacer(modifier.height(2.dp))
+                if (brand.isNotBlank()) {
+                    Text(
+                        brand,
+                        fontSize = 10.sp,
+                        color = Color.White,
+                        fontWeight = FontWeight.ExtraLight,
+                        letterSpacing = 3.sp
+                    )
+                    Spacer(Modifier.height(2.dp))
+                }
                 Text(
                     model,
                     fontSize = 16.sp,

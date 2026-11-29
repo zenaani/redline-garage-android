@@ -9,6 +9,7 @@ import com.zenaani.redlinegarage.data.dto.UserReviewPagedDto
 import retrofit2.Response
 import retrofit2.http.GET
 import retrofit2.http.Path
+import retrofit2.http.Query
 
 interface ApiService {
 
@@ -29,4 +30,7 @@ interface ApiService {
 
     @GET("accessory/{accessoryId}")
     suspend fun getAccessory(@Path("accessoryId") accessoryId: Int) : Response<AccessoryDto>
+
+    @GET("bikes/search")
+    suspend fun search(@Query("q") query: String) : Response<ModelPagedDto>
 }

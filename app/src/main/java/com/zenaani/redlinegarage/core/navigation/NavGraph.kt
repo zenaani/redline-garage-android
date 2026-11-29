@@ -45,7 +45,11 @@ fun AppNavGraph(
         }
 
         composable<Route.Search> {
-            SearchScreen()
+            SearchScreen(
+                onItemClick = { modelId ->
+                    navController.navigate(Route.Bike(modelId = modelId))
+                }
+            )
         }
 
         composable<Route.Profile> {
