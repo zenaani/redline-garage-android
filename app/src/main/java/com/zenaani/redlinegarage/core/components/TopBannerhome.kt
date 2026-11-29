@@ -74,27 +74,14 @@ fun TopBannerHome(modifier: Modifier = Modifier, onClick: () -> Unit) {
             modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp)
         ) {
 
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.SpaceBetween
-            ) {
-                Text(
-                    "REDLINE",
-                    fontSize = 24.sp,
-                    lineHeight = 2.sp,
-                    color = Color.White,
-                    fontFamily = BodoniModa,
-                    fontWeight = FontWeight.Bold
-                )
-                Icon(
-                    imageVector = Icons.Default.Search,
-                    contentDescription = "Search",
-                    tint = Color.White,
-//                    modifier = Modifier.clickable(onClick = { isSearch = true })
-                )
-
-
-            }
+            Text(
+                "REDLINE",
+                fontSize = 24.sp,
+                lineHeight = 2.sp,
+                color = Color.White,
+                fontFamily = BodoniModa,
+                fontWeight = FontWeight.Bold
+            )
 
             Text(
                 "GARAGE",

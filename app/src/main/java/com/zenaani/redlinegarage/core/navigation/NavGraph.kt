@@ -11,6 +11,7 @@ import com.zenaani.redlinegarage.ui.accessory.AccessoryScreen
 import com.zenaani.redlinegarage.ui.bike.BikeScreen
 import com.zenaani.redlinegarage.ui.home.HomeScreen
 import com.zenaani.redlinegarage.ui.models.ModelsScreen
+import com.zenaani.redlinegarage.ui.search.SearchScreen
 
 @Composable
 fun AppNavGraph(
@@ -43,6 +44,10 @@ fun AppNavGraph(
             AccessoryScreen()
         }
 
+        composable<Route.Search> {
+            SearchScreen()
+        }
+
         composable<Route.Profile> {
             ProfileScreen()
         }
@@ -52,6 +57,7 @@ fun AppNavGraph(
 /** Routes where the NavBar should be visible. */
 private val topLevelRoutes = setOf(
     Route.Home::class.qualifiedName,
+    Route.Search::class.qualifiedName,
     Route.Profile::class.qualifiedName,
 )
 

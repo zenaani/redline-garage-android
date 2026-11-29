@@ -170,10 +170,15 @@ fun HomeScreen(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp)
                             ) {
                                 items(uiState.brands?.content ?: emptyList()) {
-                                    BrandPill(name = it.name, logo = it.logoUrl, onClick = {
-                                        viewModel.onBrandSelection(it.id)
-                                        brandName = it.name
-                                    })
+                                    BrandPill(
+                                        name = it.name,
+                                        logo = it.logoUrl,
+                                        isSelected = it.id == uiState.selectedBrandId,
+                                        onClick = {
+                                            viewModel.onBrandSelection(it.id)
+                                            brandName = it.name
+                                        },
+                                    )
                                 }
                             }
                         }

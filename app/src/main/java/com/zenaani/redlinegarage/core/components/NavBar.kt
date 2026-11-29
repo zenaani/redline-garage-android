@@ -31,7 +31,8 @@ import androidx.compose.ui.unit.dp
 import com.zenaani.redlinegarage.core.navigation.TopLevelDestination
 
 // Proportions matched to reference capsule (~3.53:1 width-to-height, concentric circle indicator)
-private val NavBarWidth = 268.dp
+//private val NavBarWidth = 268.dp
+private val NavBarWidth = 200.dp
 private val NavBarHeight = 76.dp
 private val NavBarBorderWidth = 2.dp
 private val NavBarContentInset = 10.dp // 2.dp border + 8.dp gap = 38.dp outer radius - 28.dp indicator radius

@@ -23,6 +23,9 @@ sealed interface Route {
 
     @Serializable
     object Profile : Route
+
+    @Serializable
+    object Search : Route
 }
 
 /**
@@ -35,9 +38,9 @@ enum class TopLevelDestination(
     val route: Route?,
 ) {
     HOME(navBarIndex = 0, icon = Icons.Default.Home, route = Route.Home),
-    SEARCH(navBarIndex = 1, icon = Icons.Default.Search, route = null),   // future
-    SAVED(navBarIndex = 2, icon = Icons.Default.Save, route = null),      // future
-    PROFILE(navBarIndex = 3, icon = Icons.Default.Person, route = Route.Profile),
+    SEARCH(navBarIndex = 1, icon = Icons.Default.Search, route = Route.Search),
+//    SAVED(navBarIndex = 2, icon = Icons.Default.Save, route = null),
+    PROFILE(navBarIndex = 2, icon = Icons.Default.Person, route = Route.Profile),
 }
 
 /** Returns the [TopLevelDestination] whose route class name matches the current back-stack route. */
