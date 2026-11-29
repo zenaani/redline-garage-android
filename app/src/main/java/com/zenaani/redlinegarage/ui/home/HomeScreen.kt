@@ -48,8 +48,8 @@ import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
@@ -70,7 +70,6 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
-import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onSizeChanged
@@ -91,7 +90,6 @@ import com.zenaani.redlinegarage.core.components.ExploreCard
 import com.zenaani.redlinegarage.core.components.ExploreSection
 import com.zenaani.redlinegarage.core.components.FeaturedCard
 import com.zenaani.redlinegarage.core.components.IconBadge
-import com.zenaani.redlinegarage.core.components.NavBar
 import com.zenaani.redlinegarage.core.components.SearchReveal
 import com.zenaani.redlinegarage.core.components.SpecCard
 import com.zenaani.redlinegarage.core.components.SpecItem
@@ -125,7 +123,7 @@ fun HomeScreen(
 
         Box(
             modifier = Modifier
-                .padding(innerPadding)
+                .padding(top = innerPadding.calculateTopPadding())
                 .fillMaxSize(),
             contentAlignment = Alignment.Center
         ) {
@@ -215,40 +213,12 @@ fun HomeScreen(
 
                 }
 
-                Spacer(modifier = Modifier.height(8.dp))
+                Spacer(modifier = Modifier.navigationBarsPadding())
+                Spacer(modifier = Modifier.height(108.dp))
 
             }
 
             SearchReveal(isSearchOpen = isSearch, onSearchClose = { isSearch = false })
-
-
-
-            // Bottom Dark Gradient
-            Box(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .fillMaxHeight(0.25f)
-                    .align(Alignment.BottomCenter)
-                    .background(
-                        brush = Brush.verticalGradient(
-                            colors = listOf(
-                                Color.Transparent,
-                                Color.Transparent,
-                                Color.Black
-                            )
-                        )
-                    )
-            )
-
-            // Bottom Navigation Bar
-            var selectedTab by remember { mutableIntStateOf(0) }
-            NavBar(
-                modifier = Modifier
-                    .align(Alignment.BottomEnd)
-                    .padding(24.dp),
-                selectedIndex = selectedTab,
-                onItemSelected = { selectedTab = it }
-            )
         }
 
 
