@@ -3,75 +3,44 @@ package com.zenaani.redlinegarage.data.repository
 import com.zenaani.redlinegarage.data.dto.AccessoryDto
 import com.zenaani.redlinegarage.data.dto.AccessoryPagedDto
 import com.zenaani.redlinegarage.data.dto.BikeDetailsDto
+import com.zenaani.redlinegarage.data.dto.BikeSearchPagedDto
 import com.zenaani.redlinegarage.data.remote.ApiService
 import com.zenaani.redlinegarage.data.dto.BrandPagedDto
 import com.zenaani.redlinegarage.data.dto.ModelPagedDto
+import com.zenaani.redlinegarage.data.dto.PerformanceCurvePointDto
 import com.zenaani.redlinegarage.data.dto.UserReviewPagedDto
+import retrofit2.Response
 import javax.inject.Inject
 
 class BrandRepository @Inject constructor(private val apiService: ApiService) {
 
-    suspend fun getBrands(): Result<BrandPagedDto> = runCatching {
-        val response = apiService.getBrands()
-        if(response.isSuccessful) {
-            response.body() ?: throw Exception("Response body is null")
-        } else {
-            throw Exception("API Error: ${response.code()}")
+    private suspend inline fun <T> safeCall(crossinline call: suspend () -> Response<T>): Result<T> =
+        runCatching {
+            val response = call()
+            if (response.isSuccessful) {
+                response.body() ?: throw Exception("Response body is null")
+            } else {
+                throw Exception("API Error: ${response.code()}")
+            }
         }
-    }
 
-    suspend fun getModels(brandId: Int): Result<ModelPagedDto> = runCatching {
-        val response = apiService.getModels(brandId)
-        if(response.isSuccessful) {
-            response.body() ?: throw Exception("Response body is null")
-        } else {
-            throw Exception("API Error: ${response.code()}")
-        }
-    }
+    suspend fun getBrands(): Result<BrandPagedDto> = safeCall { apiService.getBrands() }
 
-    suspend fun getBikeDetails(modelId : Int) : Result<BikeDetailsDto> = runCatching {
-        val response = apiService.getBikeDetails(modelId)
-        if(response.isSuccessful) {
-            response.body() ?: throw Exception("Response body is null")
-        } else {
-            throw Exception("API Error: ${response.code()}")
-        }
-    }
+    suspend fun getModels(brandId: Int): Result<ModelPagedDto> = safeCall { apiService.getModels(brandId) }
 
-    suspend fun getAccessories(bikeId: Int) : Result<AccessoryPagedDto> = runCatching {
-        val response = apiService.getAccessories(bikeId)
-        if(response.isSuccessful) {
-            response.body() ?: throw Exception("Response body is null")
-        } else {
-            throw Exception("API Error: ${response.code()}")
-        }
-    }
+    suspend fun getBikeDetails(modelId: Int): Result<BikeDetailsDto> = safeCall { apiService.getBikeDetails(modelId) }
 
-    suspend fun getUserReviews(accessoryId: Int) : Result<UserReviewPagedDto> = runCatching {
-        val response = apiService.getUserReviews(accessoryId)
-        if(response.isSuccessful) {
-            response.body() ?: throw Exception("Response body is null")
-        } else {
-            throw Exception("API Error: ${response.code()}")
-        }
-    }
+    suspend fun getPerformanceCurve(bikeId: Int): Result<List<PerformanceCurvePointDto>> =
+        safeCall { apiService.getPerformanceCurve(bikeId) }
 
-    suspend fun getAccessoryDetails(accessoryId: Int) : Result<AccessoryDto> = runCatching {
-        val response = apiService.getAccessory(accessoryId)
-        if(response.isSuccessful) {
-            response.body() ?: throw Exception("Response body is null")
-        } else {
-            throw Exception("API Error: ${response.code()}")
-        }
-    }
+    suspend fun getAccessories(bikeId: Int): Result<AccessoryPagedDto> = safeCall { apiService.getAccessories(bikeId) }
 
-    suspend fun search(query: String) : Result<ModelPagedDto> = runCatching {
-        val response = apiService.search(query)
-        if(response.isSuccessful) {
-            response.body() ?: throw Exception("Response body is null")
-        } else {
-            throw Exception("API Error: ${response.code()}")
-        }
-    }
+    suspend fun getUserReviews(accessoryId: Int): Result<UserReviewPagedDto> =
+        safeCall { apiService.getUserReviews(accessoryId) }
+
+    suspend fun getAccessoryDetails(accessoryId: Int): Result<AccessoryDto> =
+        safeCall { apiService.getAccessory(accessoryId) }
+
+    suspend fun search(query: String): Result<BikeSearchPagedDto> = safeCall { apiService.search(query) }
 
 }

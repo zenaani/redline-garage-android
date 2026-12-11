@@ -71,22 +71,23 @@ val DefaultRpmAxis = ChartAxis(min = 1800f, max = 10200f, step = 2000f) { "${(it
  */
 @Composable
 fun PowerTorqueCard(
-    power: ChartSeries,
+    power: ChartSeries?,
     torque: ChartSeries,
     modifier: Modifier = Modifier,
-    peakPower: ChartPoint = power.peak(),
+    peakPower: ChartPoint? = power?.peak(),
     peakTorque: ChartPoint = torque.peak(),
     powerUnit: String = "hp",
     torqueUnit: String = "Nm",
     xAxis: ChartAxis = DefaultRpmAxis,
     yAxis: ChartAxis = ChartAxis(min = 0f, max = 40f, step = 10f),
 ) {
+    val activeSeries = listOfNotNull(power, torque)
     PerformanceCard(title = "Power & Torque", modifier = modifier) {
-        ChartLegend(listOf(power, torque))
+        ChartLegend(activeSeries)
         Spacer(Modifier.height(16.dp))
         Row {
             PerformanceLineChart(
-                series = listOf(power, torque),
+                series = activeSeries,
                 xAxis = xAxis,
                 yAxis = yAxis,
                 xAxisTitle = "RPM",
@@ -95,13 +96,15 @@ fun PowerTorqueCard(
             )
             Spacer(Modifier.width(16.dp))
             Column(Modifier.width(IntrinsicSize.Max)) {
-                StatBlock(
-                    label = "Power",
-                    value = peakPower.y.oneDecimal(),
-                    unit = powerUnit,
-                    caption = "@ ${peakPower.x.rpm()} rpm",
-                )
-                HairlineDivider(Modifier.padding(vertical = 16.dp))
+                if (peakPower != null) {
+                    StatBlock(
+                        label = "Power",
+                        value = peakPower.y.oneDecimal(),
+                        unit = powerUnit,
+                        caption = "@ ${peakPower.x.rpm()} rpm",
+                    )
+                    HairlineDivider(Modifier.padding(vertical = 16.dp))
+                }
                 StatBlock(
                     label = "Torque",
                     value = peakTorque.y.oneDecimal(),

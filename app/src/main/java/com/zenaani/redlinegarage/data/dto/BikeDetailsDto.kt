@@ -7,34 +7,62 @@ data class BikeDetailsDto(
     val id: Long,
     val brandName: String,
     val modelName: String,
-    val variant: String,
-    val segment: String,
-    val launchYear: String,
-    val glbModel: String,
-    val engine: EngineDto,
-    val performance: PerformanceDto
+    val variant: String? = null,
+    val segment: String? = null,
+    val launchYear: String? = null,
+    val glbModel: String? = null,
+    val imageUrl: String? = null,
+    val engine: EngineDto? = null,
+    val performance: PerformanceDto? = null,
 )
 
 @Serializable
 data class EngineDto(
-    val engineCc: Double,
-    val engineType: String,
-    val maxPowerBhp: Double,
-    val powerRpm: Int,
-    val maxTorqueNm: Double,
-    val torqueRpm: Int,
-    val transmission: String,
-    val kerbWeightKg: Double
+    val engineCc: Double? = null,
+    val engineType: String? = null,
+    val maxPowerBhp: Double? = null,
+    val powerRpm: Int? = null,
+    val maxTorqueNm: Double? = null,
+    val torqueRpm: Int? = null,
+    val transmission: String? = null,
+    val kerbWeightKg: Double? = null,
+    val coolingSystem: String? = null,
+    val fuelSystem: String? = null,
+    val numberOfCylinders: Int? = null,
+    val numberOfValves: Int? = null,
+    val boreMm: Double? = null,
+    val strokeMm: Double? = null,
+    val compressionRatio: String? = null,
+    val emissionStandard: String? = null,
+    val clutchType: String? = null,
+    val finalDrive: String? = null,
+    val fuelTankCapacityL: Double? = null,
+    val engineLayout: String? = null,
+    val gearboxType: String? = null,
+    val gears: Int? = null,
 )
+
+@Serializable
+enum class ConfidenceLevel {
+    HIGH,
+    MEDIUM,
+    LOW,
+}
 
 @Serializable
 data class PerformanceDto(
     val id: Long,
-    val zeroToSixtyBest: Double,
-    val zeroToSixtyAvg: Double,
-    val zeroToHundredBest: Double,
-    val zeroToHundredAvg: Double,
-    val topSpeedTestedKmh: Double,
-    val quarterMileBest: Double,
-    val quarterMileAvg: Double
+    val zeroToSixtyMph: Double? = null,
+    val zeroToHundredKmh: Double? = null,
+    val topSpeedKmh: Double? = null,
+    val mileageKmpl: Double? = null,
+    val confidenceLevel: ConfidenceLevel? = null,
+    val sourceUrl: String? = null,
+)
+
+@Serializable
+data class PerformanceCurvePointDto(
+    val id: Long,
+    val rpm: Int,
+    val torqueNm: Double? = null,
 )

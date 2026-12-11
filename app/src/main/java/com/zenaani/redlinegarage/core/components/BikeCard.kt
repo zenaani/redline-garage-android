@@ -22,11 +22,22 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import coil3.compose.AsyncImage
 import com.zenaani.redlinegarage.R
 import com.zenaani.redlinegarage.ui.theme.BodoniModa
+import kotlin.math.roundToInt
 
 @Composable
-fun BikeCard(modifier: Modifier = Modifier, brand: String, model: String, segment: String, variant: String, onClick: () -> Unit) {
+fun BikeCard(
+    modifier: Modifier = Modifier,
+    brand: String,
+    model: String,
+    segment: String,
+    variant: String,
+    engineCc: Double? = null,
+    imageUrl: String? = null,
+    onClick: () -> Unit,
+) {
     Card(
         modifier = modifier
             .fillMaxWidth(),
@@ -35,14 +46,27 @@ fun BikeCard(modifier: Modifier = Modifier, brand: String, model: String, segmen
         onClick = onClick
     ) {
         Row() {
-            Image(
-                modifier = Modifier
-                    .height(80.dp)
-                    .width(160.dp),
-                painter = painterResource(R.drawable.honda_cb300r),
-                contentDescription = null,
-                contentScale = ContentScale.Crop
-            )
+            if (!imageUrl.isNullOrBlank()) {
+                AsyncImage(
+                    model = imageUrl,
+                    contentDescription = model,
+                    placeholder = painterResource(R.drawable.honda_cb300r),
+                    error = painterResource(R.drawable.honda_cb300r),
+                    modifier = Modifier
+                        .height(80.dp)
+                        .width(160.dp),
+                    contentScale = ContentScale.Crop,
+                )
+            } else {
+                Image(
+                    modifier = Modifier
+                        .height(80.dp)
+                        .width(160.dp),
+                    painter = painterResource(R.drawable.honda_cb300r),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop
+                )
+            }
             Column(
                 modifier = Modifier.padding(8.dp)
             ) {
@@ -65,7 +89,14 @@ fun BikeCard(modifier: Modifier = Modifier, brand: String, model: String, segmen
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier.height(2.dp))
-                Text("286cc • $segment • $variant", fontSize = 10.sp, color = Color.Gray)
+                val subtitle = listOfNotNull(
+                    engineCc?.let { "${it.roundToInt()}cc" },
+                    segment.takeIf { it.isNotBlank() },
+                    variant.takeIf { it.isNotBlank() },
+                ).joinToString(" • ")
+                if (subtitle.isNotBlank()) {
+                    Text(subtitle, fontSize = 10.sp, color = Color.Gray)
+                }
             }
         }
     }

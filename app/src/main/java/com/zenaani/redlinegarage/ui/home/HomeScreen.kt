@@ -207,8 +207,9 @@ fun HomeScreen(
                                     BikeCard(
                                         brand = brandName,
                                         model = it.modelName,
-                                        segment = it.segment,
-                                        variant = it.variant,
+                                        segment = it.segment.orEmpty(),
+                                        variant = it.variant.orEmpty(),
+                                        imageUrl = it.imageUrl,
                                         onClick = { onItemClick(it.id) })
                                 }
                             }

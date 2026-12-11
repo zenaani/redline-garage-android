@@ -19,7 +19,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
 
-private val SelectedPillColor = Color(0xFFCC0000)
+private val SelectedPillColor = Color(0xFF313131)
 private val UnselectedPillColor = Color.DarkGray.copy(0.3f)
 
 @Composable

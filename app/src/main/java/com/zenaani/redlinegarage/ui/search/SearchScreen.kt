@@ -40,16 +40,16 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.zenaani.redlinegarage.core.components.BikeCard
 import com.zenaani.redlinegarage.core.components.RedlineSearchBar
-import com.zenaani.redlinegarage.data.dto.ModelDto
-import com.zenaani.redlinegarage.data.dto.ModelPagedDto
+import com.zenaani.redlinegarage.data.dto.BikeSearchDto
+import com.zenaani.redlinegarage.data.dto.BikeSearchPagedDto
 import com.zenaani.redlinegarage.ui.home.ContentState
 import com.zenaani.redlinegarage.ui.theme.BodoniModa
 import com.zenaani.redlinegarage.ui.theme.Inter
 
 private val PopularSearches = listOf(
-    "Honda",
-    "Naked Sport",
+    "Versys",
     "Yamaha",
+    "Super Duke",
 )
 
 @Composable
@@ -217,10 +217,12 @@ private fun SearchScreenContent(
                             }
                             items(results, key = { it.id }) { bike ->
                                 BikeCard(
-                                    brand = "",
+                                    brand = bike.brandName.orEmpty(),
                                     model = bike.modelName,
-                                    segment = bike.segment,
-                                    variant = bike.variant,
+                                    segment = bike.segment.orEmpty(),
+                                    variant = bike.variant.orEmpty(),
+                                    engineCc = bike.engineCc,
+                                    imageUrl = bike.imageUrl,
                                     onClick = { onItemClick(bike.id) },
                                 )
                             }
@@ -266,9 +268,17 @@ private fun SearchScreenPreview() {
             SearchUiState(
                 query = "CB300R",
                 submittedQuery = "CB300R",
-                searchResults = ModelPagedDto(
+                searchResults = BikeSearchPagedDto(
                     content = listOf(
-                        ModelDto(id = 1, modelName = "CB300R", variant = "Standard", segment = "Naked Sport"),
+                        BikeSearchDto(
+                            id = 1,
+                            brandId = 1,
+                            brandName = "Honda",
+                            modelName = "CB300R",
+                            variant = "Standard",
+                            segment = "Naked Sport",
+                            engineCc = 286.0,
+                        ),
                     ),
                     last = true,
                     page = 0,

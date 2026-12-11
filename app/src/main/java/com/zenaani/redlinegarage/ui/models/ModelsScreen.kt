@@ -64,7 +64,7 @@ fun ModelsScreen(viewModel: ModelsViewModel = hiltViewModel(), onItemClick: (Int
                             Card(modifier = Modifier.fillMaxWidth().aspectRatio(1f), onClick = { onItemClick(item.id) }) {
                                 Column(modifier = Modifier.fillMaxSize(), verticalArrangement = Arrangement.Center, horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text(item.modelName, color = MaterialTheme.colorScheme.onSurface, fontSize = MaterialTheme.typography.titleMedium.fontSize)
-                                    Text(item.segment)
+                                    Text(item.segment.orEmpty())
                                 }
                             }
                         }

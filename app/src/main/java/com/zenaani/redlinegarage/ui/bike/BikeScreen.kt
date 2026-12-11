@@ -42,12 +42,14 @@ import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import com.zenaani.redlinegarage.R
 import com.zenaani.redlinegarage.core.components.AccessoryCard
 import com.zenaani.redlinegarage.core.components.performance.AccelerationCard
@@ -58,6 +60,7 @@ import com.zenaani.redlinegarage.core.components.EngineItemData
 import com.zenaani.redlinegarage.core.components.EngineSpecsGrid
 import com.zenaani.redlinegarage.core.components.SpecCard
 import com.zenaani.redlinegarage.core.components.SpecItem
+import com.zenaani.redlinegarage.core.components.performance.ChartAxis
 import com.zenaani.redlinegarage.core.components.performance.ChartPoint
 import com.zenaani.redlinegarage.core.components.performance.ChartSeries
 import com.zenaani.redlinegarage.core.components.performance.PerfColors
@@ -104,11 +107,24 @@ fun BikeScreen(viewModel: BikeViewModel = hiltViewModel(), onAccessoryClick: (In
                     ) {
 
                         Box() {
-                            Image(
-                                painter = painterResource(R.drawable.honda_cb300r),
-                                contentDescription = null,
-                                modifier = Modifier.offset(x = 40.dp)
-                            )
+                            if (!data?.imageUrl.isNullOrBlank()) {
+                                AsyncImage(
+                                    model = data.imageUrl,
+                                    contentDescription = data.modelName,
+                                    placeholder = painterResource(R.drawable.honda_cb300r),
+                                    error = painterResource(R.drawable.honda_cb300r),
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .offset(x = 40.dp),
+                                )
+                            } else {
+                                Image(
+                                    painter = painterResource(R.drawable.honda_cb300r),
+                                    contentDescription = null,
+                                    modifier = Modifier.offset(x = 40.dp)
+                                )
+                            }
 
                             // Gradient Overlay (left -> right)
                             Box(
@@ -229,14 +245,14 @@ fun BikeScreen(viewModel: BikeViewModel = hiltViewModel(), onAccessoryClick: (In
                                 )
                                 VerticalDivider(modifier = Modifier.height(60.dp))
                                 KeyFigureItem(
-                                    "0-60 km/h",
-                                    performanceData?.zeroToSixtyAvg?.toString() ?: "-",
+                                    "0-60 mph",
+                                    performanceData?.zeroToSixtyMph?.toString() ?: "-",
                                     "s",
                                 )
                                 VerticalDivider(modifier = Modifier.height(60.dp))
                                 KeyFigureItem(
                                     "Top Speed",
-                                    performanceData?.topSpeedTestedKmh?.toString() ?: "-",
+                                    performanceData?.topSpeedKmh?.toString() ?: "-",
                                     "Km/h",
                                 )
                             }
@@ -252,63 +268,94 @@ fun BikeScreen(viewModel: BikeViewModel = hiltViewModel(), onAccessoryClick: (In
                                 AccelerationCard(
                                     runs = listOf(
                                         AccelerationRun(
-                                            "0 – 60 km/h",
-                                            performanceData?.zeroToSixtyBest?.toFloat() ?: 0f
+                                            "0 – 60 mph",
+                                            performanceData?.zeroToSixtyMph?.toFloat() ?: 0f
                                         ),
                                         AccelerationRun(
                                             "0 – 100 km/h",
-                                            performanceData?.zeroToHundredBest?.toFloat() ?: 0f
+                                            performanceData?.zeroToHundredKmh?.toFloat() ?: 0f
                                         ),
                                     ),
                                 )
 
-                                val power = ChartSeries(
-                                    label = "Power (hp)",
-                                    color = PerfColors.Power,
-                                    points = pts(
-                                        1800f to 0.5f,
-                                        2000f to 0.8f,
-                                        3000f to 4.3f,
-                                        4000f to 9.3f,
-                                        5000f to 14.5f,
-                                        6000f to 19.8f,
-                                        7000f to 25.0f,
-                                        8000f to 28.8f,
-                                        9000f to 31.1f,
-                                        9600f to 30.4f,
-                                        10200f to 28.5f,
-                                    ),
+                                val apiTorquePoints = uiState.performanceCurve.mapNotNull { point ->
+                                    point.torqueNm?.let { ChartPoint(point.rpm.toFloat(), it.toFloat()) }
+                                }
+                                val torque = if (apiTorquePoints.size >= 2) {
+                                    ChartSeries(
+                                        label = "Torque (Nm)",
+                                        color = PerfColors.Torque,
+                                        points = apiTorquePoints,
+                                    )
+                                } else {
+                                    ChartSeries(
+                                        label = "Torque (Nm)",
+                                        color = PerfColors.Torque,
+                                        points = pts(
+                                            1800f to 2.5f,
+                                            2500f to 5.8f,
+                                            3000f to 9.0f,
+                                            4000f to 16.2f,
+                                            5000f to 20.8f,
+                                            6000f to 22.5f,
+                                            6500f to 22.8f,
+                                            7000f to 22.6f,
+                                            8000f to 21.2f,
+                                            9000f to 18.8f,
+                                            10000f to 16.0f,
+                                            10200f to 15.2f,
+                                        ),
+                                    )
+                                }
+                                val power = if (apiTorquePoints.size >= 2) {
+                                    null
+                                } else {
+                                    ChartSeries(
+                                        label = "Power (hp)",
+                                        color = PerfColors.Power,
+                                        points = pts(
+                                            1800f to 0.5f,
+                                            2000f to 0.8f,
+                                            3000f to 4.3f,
+                                            4000f to 9.3f,
+                                            5000f to 14.5f,
+                                            6000f to 19.8f,
+                                            7000f to 25.0f,
+                                            8000f to 28.8f,
+                                            9000f to 31.1f,
+                                            9600f to 30.4f,
+                                            10200f to 28.5f,
+                                        ),
+                                    )
+                                }
+                                val maxY = maxOf(
+                                    torque.peak().y,
+                                    engineData?.maxTorqueNm?.toFloat() ?: 0f,
+                                    if (power != null) engineData?.maxPowerBhp?.toFloat() ?: 0f else 0f,
                                 )
-                                val torque = ChartSeries(
-                                    label = "Torque (Nm)",
-                                    color = PerfColors.Torque,
-                                    points = pts(
-                                        1800f to 2.5f,
-                                        2500f to 5.8f,
-                                        3000f to 9.0f,
-                                        4000f to 16.2f,
-                                        5000f to 20.8f,
-                                        6000f to 22.5f,
-                                        6500f to 22.8f,
-                                        7000f to 22.6f,
-                                        8000f to 21.2f,
-                                        9000f to 18.8f,
-                                        10000f to 16.0f,
-                                        10200f to 15.2f,
-                                    ),
-                                )
+                                val yMaxBound = (((maxY / 10f).toInt() + 1) * 10f).coerceAtLeast(40f)
+                                val yStep = (yMaxBound / 4f).coerceAtLeast(10f)
+                                val minRpm = torque.points.minOf { it.x }
+                                val maxRpm = torque.points.maxOf { it.x }.coerceAtLeast(minRpm + 1000f)
+                                val rpmStep = (((maxRpm - minRpm) / 4f) / 500f).toInt().coerceAtLeast(1) * 500f
 
                                 PowerTorqueCard(
                                     power = power,
                                     torque = torque,
-                                    peakPower = ChartPoint(
-                                        9000f,
-                                        engineData?.maxPowerBhp?.toFloat() ?: 0f
-                                    ),
+                                    peakPower = engineData?.maxPowerBhp?.let { bhp ->
+                                        ChartPoint(
+                                            (engineData.powerRpm ?: 0).toFloat(),
+                                            bhp.toFloat(),
+                                        )
+                                    },
                                     peakTorque = ChartPoint(
-                                        7750f,
-                                        engineData?.maxTorqueNm?.toFloat() ?: 0f
+                                        (engineData?.torqueRpm ?: torque.peak().x.toInt()).toFloat(),
+                                        (engineData?.maxTorqueNm?.toFloat() ?: torque.peak().y),
                                     ),
+                                    xAxis = ChartAxis(min = minRpm, max = maxRpm, step = rpmStep) {
+                                        "${(it / 1000).toInt()}k"
+                                    },
+                                    yAxis = ChartAxis(min = 0f, max = yMaxBound, step = yStep),
                                 )
                             }
 
@@ -364,6 +411,47 @@ fun BikeScreen(viewModel: BikeViewModel = hiltViewModel(), onAccessoryClick: (In
                                                 EngineItemData(
                                                     "Kerb Weight",
                                                     engine.kerbWeightKg?.let { "$it kg" } ?: "N/A"))
+                                            engine.engineLayout?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Engine Layout", it))
+                                            }
+                                            engine.coolingSystem?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Cooling System", it))
+                                            }
+                                            engine.fuelSystem?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Fuel System", it))
+                                            }
+                                            engine.numberOfCylinders?.let {
+                                                add(EngineItemData("Cylinders", it.toString()))
+                                            }
+                                            engine.numberOfValves?.let {
+                                                add(EngineItemData("Valves", it.toString()))
+                                            }
+                                            if (engine.boreMm != null && engine.strokeMm != null) {
+                                                add(
+                                                    EngineItemData(
+                                                        "Bore x Stroke",
+                                                        "${engine.boreMm} x ${engine.strokeMm} mm",
+                                                    )
+                                                )
+                                            }
+                                            engine.compressionRatio?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Compression Ratio", it))
+                                            }
+                                            engine.gearboxType?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Gearbox", it))
+                                            }
+                                            engine.gears?.let {
+                                                add(EngineItemData("Gears", "$it-speed"))
+                                            }
+                                            engine.clutchType?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Clutch", it))
+                                            }
+                                            engine.finalDrive?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Final Drive", it))
+                                            }
+                                            engine.emissionStandard?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Emission Standard", it))
+                                            }
                                         }
                                     }
                                     EngineSpecsGrid(engineItems)
@@ -415,9 +503,14 @@ fun BikeScreen(viewModel: BikeViewModel = hiltViewModel(), onAccessoryClick: (In
                                         title = "Fuel & Capacity",
                                         icon = DimensionsIcon,
                                         items = listOf(
-                                            SpecItem("Fuel Tank Capacity", "9.7 L"),
-                                            SpecItem("Reserve Capacity", "–"),
-                                            SpecItem("Mileage (Approx.)", "28–30 km/l"),
+                                            SpecItem(
+                                                "Fuel Tank Capacity",
+                                                engineData?.fuelTankCapacityL?.let { "$it L" } ?: "–",
+                                            ),
+                                            SpecItem(
+                                                "Mileage",
+                                                performanceData?.mileageKmpl?.let { "$it km/l" } ?: "–",
+                                            ),
                                         ),
                                     )
                                 }

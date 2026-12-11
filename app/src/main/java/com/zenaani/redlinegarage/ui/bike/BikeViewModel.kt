@@ -10,6 +10,7 @@ import com.zenaani.redlinegarage.data.repository.BrandRepository
 import com.zenaani.redlinegarage.ui.home.ContentState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
@@ -38,9 +39,16 @@ class BikeViewModel @Inject constructor(
             }
 
             try {
-                val response = repository.getBikeDetails(modelId).getOrThrow()
+                val detailsDeferred = async { repository.getBikeDetails(modelId).getOrThrow() }
+                val curveDeferred = async { repository.getPerformanceCurve(modelId).getOrDefault(emptyList()) }
+                val response = detailsDeferred.await()
+                val curve = curveDeferred.await()
                 _uiState.update {
-                    it.copy(bikeDetails = response, bikeDetailsState = ContentState.Success)
+                    it.copy(
+                        bikeDetails = response,
+                        performanceCurve = curve,
+                        bikeDetailsState = ContentState.Success,
+                    )
                 }
             } catch (e: CancellationException) {
                 throw e

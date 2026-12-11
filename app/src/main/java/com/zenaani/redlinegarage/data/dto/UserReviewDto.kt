@@ -17,5 +17,6 @@ data class UserReviewDto(
     val id: Long,
     val name: String,
     val stars: Double,
-    val message: String
+    val message: String,
+    val createdAt: String? = null,
 )
