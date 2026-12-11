@@ -38,7 +38,7 @@ fun TopBannerHome(modifier: Modifier = Modifier, onClick: () -> Unit) {
         Image(
             painter = painterResource(com.zenaani.redlinegarage.R.drawable.honda_cb300r),
             contentDescription = null,
-            modifier = Modifier.offset(x = 40.dp)
+            modifier = Modifier.offset(x = 0.dp)
         )
 
         // Gradient Overlay (left -> right)

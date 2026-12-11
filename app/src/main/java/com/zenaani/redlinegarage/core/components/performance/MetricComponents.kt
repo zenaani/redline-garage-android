@@ -87,9 +87,11 @@ fun StatBlock(
 ) {
     Column(modifier) {
         Text(label.uppercase(), style = PerfType.StatLabel)
-        Spacer(Modifier.height(6.dp))
-        ValueWithUnit(value, unit, PerfType.StatValue, PerfType.StatValue)
-        Spacer(Modifier.height(2.dp))
-        Text(caption, style = PerfType.Caption)
+        Spacer(Modifier.height(4.dp))
+        ValueWithUnit(value, unit, PerfType.StatValue, PerfType.StatUnit)
+        if (caption.isNotBlank()) {
+            Spacer(Modifier.height(2.dp))
+            Text(caption, style = PerfType.Caption)
+        }
     }
 }

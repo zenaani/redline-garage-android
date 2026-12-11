@@ -362,98 +362,103 @@ fun BikeScreen(viewModel: BikeViewModel = hiltViewModel(), onAccessoryClick: (In
                             }
 
                             BikeDetailTab.PERFORMANCE -> {
-                                AccelerationCard(
-                                    runs = listOf(
-                                        AccelerationRun(
-                                            "0 – 60 mph",
-                                            performanceData?.zeroToSixtyMph?.toFloat() ?: 0f
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 8.dp),
+                                    verticalArrangement = Arrangement.spacedBy(12.dp),
+                                ) {
+                                    AccelerationCard(
+                                        runs = listOf(
+                                            AccelerationRun(
+                                                "0 – 60 mph",
+                                                performanceData?.zeroToSixtyMph?.toFloat() ?: 0f
+                                            ),
+                                            AccelerationRun(
+                                                "0 – 100 km/h",
+                                                performanceData?.zeroToHundredKmh?.toFloat() ?: 0f
+                                            ),
                                         ),
-                                        AccelerationRun(
-                                            "0 – 100 km/h",
-                                            performanceData?.zeroToHundredKmh?.toFloat() ?: 0f
-                                        ),
-                                    ),
-                                )
+                                    )
 
-                                val apiTorquePoints = uiState.performanceCurve.mapNotNull { point ->
-                                    point.torqueNm?.let { ChartPoint(point.rpm.toFloat(), it.toFloat()) }
-                                }
-                                val torque = if (apiTorquePoints.size >= 2) {
-                                    ChartSeries(
-                                        label = "Torque (Nm)",
-                                        color = PerfColors.Torque,
-                                        points = apiTorquePoints,
-                                    )
-                                } else {
-                                    ChartSeries(
-                                        label = "Torque (Nm)",
-                                        color = PerfColors.Torque,
-                                        points = pts(
-                                            1800f to 2.5f,
-                                            2500f to 5.8f,
-                                            3000f to 9.0f,
-                                            4000f to 16.2f,
-                                            5000f to 20.8f,
-                                            6000f to 22.5f,
-                                            6500f to 22.8f,
-                                            7000f to 22.6f,
-                                            8000f to 21.2f,
-                                            9000f to 18.8f,
-                                            10000f to 16.0f,
-                                            10200f to 15.2f,
-                                        ),
-                                    )
-                                }
-                                val power = if (apiTorquePoints.size >= 2) {
-                                    null
-                                } else {
-                                    ChartSeries(
-                                        label = "Power (hp)",
-                                        color = PerfColors.Power,
-                                        points = pts(
-                                            1800f to 0.5f,
-                                            2000f to 0.8f,
-                                            3000f to 4.3f,
-                                            4000f to 9.3f,
-                                            5000f to 14.5f,
-                                            6000f to 19.8f,
-                                            7000f to 25.0f,
-                                            8000f to 28.8f,
-                                            9000f to 31.1f,
-                                            9600f to 30.4f,
-                                            10200f to 28.5f,
-                                        ),
-                                    )
-                                }
-                                val maxY = maxOf(
-                                    torque.peak().y,
-                                    engineData?.maxTorqueNm?.toFloat() ?: 0f,
-                                    if (power != null) engineData?.maxPowerBhp?.toFloat() ?: 0f else 0f,
-                                )
-                                val yMaxBound = (((maxY / 10f).toInt() + 1) * 10f).coerceAtLeast(40f)
-                                val yStep = (yMaxBound / 4f).coerceAtLeast(10f)
-                                val minRpm = torque.points.minOf { it.x }
-                                val maxRpm = torque.points.maxOf { it.x }.coerceAtLeast(minRpm + 1000f)
-                                val rpmStep = (((maxRpm - minRpm) / 4f) / 500f).toInt().coerceAtLeast(1) * 500f
-
-                                PowerTorqueCard(
-                                    power = power,
-                                    torque = torque,
-                                    peakPower = engineData?.maxPowerBhp?.let { bhp ->
-                                        ChartPoint(
-                                            (engineData.powerRpm ?: 0).toFloat(),
-                                            bhp.toFloat(),
+                                    val apiTorquePoints = uiState.performanceCurve.mapNotNull { point ->
+                                        point.torqueNm?.let { ChartPoint(point.rpm.toFloat(), it.toFloat()) }
+                                    }
+                                    val torque = if (apiTorquePoints.size >= 2) {
+                                        ChartSeries(
+                                            label = "Torque (Nm)",
+                                            color = PerfColors.Torque,
+                                            points = apiTorquePoints,
                                         )
-                                    },
-                                    peakTorque = ChartPoint(
-                                        (engineData?.torqueRpm ?: torque.peak().x.toInt()).toFloat(),
-                                        (engineData?.maxTorqueNm?.toFloat() ?: torque.peak().y),
-                                    ),
-                                    xAxis = ChartAxis(min = minRpm, max = maxRpm, step = rpmStep) {
-                                        "${(it / 1000).toInt()}k"
-                                    },
-                                    yAxis = ChartAxis(min = 0f, max = yMaxBound, step = yStep),
-                                )
+                                    } else {
+                                        ChartSeries(
+                                            label = "Torque (Nm)",
+                                            color = PerfColors.Torque,
+                                            points = pts(
+                                                1800f to 2.5f,
+                                                2500f to 5.8f,
+                                                3000f to 9.0f,
+                                                4000f to 16.2f,
+                                                5000f to 20.8f,
+                                                6000f to 22.5f,
+                                                6500f to 22.8f,
+                                                7000f to 22.6f,
+                                                8000f to 21.2f,
+                                                9000f to 18.8f,
+                                                10000f to 16.0f,
+                                                10200f to 15.2f,
+                                            ),
+                                        )
+                                    }
+                                    val power = if (apiTorquePoints.size >= 2) {
+                                        null
+                                    } else {
+                                        ChartSeries(
+                                            label = "Power (hp)",
+                                            color = PerfColors.Power,
+                                            points = pts(
+                                                1800f to 0.5f,
+                                                2000f to 0.8f,
+                                                3000f to 4.3f,
+                                                4000f to 9.3f,
+                                                5000f to 14.5f,
+                                                6000f to 19.8f,
+                                                7000f to 25.0f,
+                                                8000f to 28.8f,
+                                                9000f to 31.1f,
+                                                9600f to 30.4f,
+                                                10200f to 28.5f,
+                                            ),
+                                        )
+                                    }
+                                    val maxY = maxOf(
+                                        torque.peak().y,
+                                        engineData?.maxTorqueNm?.toFloat() ?: 0f,
+                                        if (power != null) engineData?.maxPowerBhp?.toFloat() ?: 0f else 0f,
+                                    )
+                                    val yMaxBound = (((maxY / 10f).toInt() + 1) * 10f).coerceAtLeast(40f)
+                                    val yStep = (yMaxBound / 4f).coerceAtLeast(10f)
+                                    val minRpm = torque.points.minOf { it.x }
+                                    val maxRpm = torque.points.maxOf { it.x }.coerceAtLeast(minRpm + 1000f)
+                                    val rpmStep = (((maxRpm - minRpm) / 4f) / 500f).toInt().coerceAtLeast(1) * 500f
+
+                                    PowerTorqueCard(
+                                        power = power,
+                                        torque = torque,
+                                        peakPower = engineData?.maxPowerBhp?.let { bhp ->
+                                            ChartPoint(
+                                                (engineData.powerRpm ?: 0).toFloat(),
+                                                bhp.toFloat(),
+                                            )
+                                        },
+                                        peakTorque = ChartPoint(
+                                            (engineData?.torqueRpm ?: torque.peak().x.toInt()).toFloat(),
+                                            (engineData?.maxTorqueNm?.toFloat() ?: torque.peak().y),
+                                        ),
+                                        xAxis = ChartAxis(min = minRpm, max = maxRpm, step = rpmStep) {
+                                            "${(it / 1000).toInt()}k"
+                                        },
+                                        yAxis = ChartAxis(min = 0f, max = yMaxBound, step = yStep),
+                                    )
+                                }
                             }
 
                             BikeDetailTab.ACCESSORIES -> {

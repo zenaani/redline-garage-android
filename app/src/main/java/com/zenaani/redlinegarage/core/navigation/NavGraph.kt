@@ -1,6 +1,6 @@
 package com.zenaani.redlinegarage.core.navigation
 
-import ProfileScreen
+import com.zenaani.redlinegarage.ui.profile.ProfileScreen
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.navigation.NavHostController

@@ -1,3 +1,5 @@
+package com.zenaani.redlinegarage.ui.profile
+
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -32,14 +34,12 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import com.zenaani.redlinegarage.R
 import com.zenaani.redlinegarage.core.components.BikeCard
 import com.zenaani.redlinegarage.core.components.performance.PerfColors
-import com.zenaani.redlinegarage.ui.profile.ProfileViewModel
 import com.zenaani.redlinegarage.ui.theme.BodoniModa
 
 @Composable
@@ -71,8 +71,7 @@ fun ProfileScreen(
                         painter = painterResource(R.drawable.honda_cb300r),
                         contentDescription = null,
                         modifier = Modifier
-                            .offset(x = 40.dp)
-                            .height(250.dp)
+                            .offset(x = 0.dp)
                     )
 
                     // Gradient Overlay (left -> right)

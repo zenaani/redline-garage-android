@@ -21,56 +21,117 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.zenaani.redlinegarage.ui.theme.BodoniModa
+import com.zenaani.redlinegarage.ui.theme.Inter
+import com.zenaani.redlinegarage.ui.theme.Red
 
-/** Design tokens for the performance dashboard. */
+/** Design tokens for the performance dashboard, aligned with Redline Garage UI. */
 object PerfColors {
-    val Background = Color(0xFF07090C)
-    val Card = Color(0xFF0D1014)
-    val CardBorder = Color(0xFF1E2228)
-    val Divider = Color(0xFF22262C)
-    val Grid = Color(0xFF1B1F25)
+    val Background = Color.Black
+    val Card = Color(0xFF0A0A0A)
+    val CardBorder = Color.White.copy(alpha = 0.12f)
+    val Divider = Color.White.copy(alpha = 0.12f)
+    val Grid = Color.White.copy(alpha = 0.08f)
 
-    val TextPrimary = Color(0xFFF2F2F2)
-    val TextSecondary = Color(0xFFA7ABB1)
-    val TextLabel = Color(0xFFD9DADC)
+    val TextPrimary = Color.White
+    val TextSecondary = Color.Gray
+    val TextLabel = Color.White
 
-    val GaugeTrack = Color(0xFF23272D)
-    val GaugeActive = Color(0xFFDADADA)
+    val GaugeTrack = Color.White.copy(alpha = 0.12f)
+    val GaugeActive = Red
 
-    val Power = Color(0xFFE5392B)
-    val Torque = Color(0xFFEDEDED)
+    val Power = Red
+    val Torque = Color.White
 }
 
 object PerfType {
-    /** Swap for a bundled serif (Newsreader / Source Serif) to match the mock more closely. */
-    val ValueFont: FontFamily = FontFamily.Serif
+    val ValueFont: FontFamily = BodoniModa
+    val BodyFont: FontFamily = Inter
 
+    /** Matches KEY FIGURES section header typography on BikeScreen. */
     val SectionLabel = TextStyle(
-        color = PerfColors.TextLabel,
+        color = Color.White,
         fontSize = 10.sp,
-        fontWeight = FontWeight.Medium,
+        fontWeight = FontWeight.ExtraLight,
+        letterSpacing = 3.sp,
     )
-    val StatLabel = SectionLabel.copy(fontSize = 11.sp, letterSpacing = 2.sp)
+    val StatLabel = TextStyle(
+        color = Color.Gray,
+        fontSize = 10.sp,
+        fontWeight = FontWeight.ExtraLight,
+        letterSpacing = 2.sp,
+    )
 
     /** Larger title used when the card header carries an icon. */
-    val CardTitleLarge = SectionLabel.copy(fontSize = 16.sp, fontWeight = FontWeight.Normal, letterSpacing = 2.sp)
+    val CardTitleLarge = SectionLabel.copy(fontSize = 14.sp)
 
-    val RowLabel = TextStyle(color = PerfColors.TextSecondary, fontSize = 10.sp)
-    val RowValue = TextStyle(color = PerfColors.TextPrimary, fontFamily = ValueFont, fontSize = 14.sp)
-    val RowUnit = TextStyle(color = PerfColors.TextPrimary, fontFamily = ValueFont, fontSize = 15.sp)
+    val RowLabel = TextStyle(
+        color = Color.Gray,
+        fontFamily = BodyFont,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.ExtraLight,
+    )
+    val RowValue = TextStyle(
+        color = Color.White,
+        fontFamily = ValueFont,
+        fontSize = 16.sp,
+        fontWeight = FontWeight.Bold,
+    )
+    val RowUnit = TextStyle(
+        color = Color.White,
+        fontFamily = ValueFont,
+        fontSize = 13.sp,
+        fontWeight = FontWeight.Bold,
+    )
 
-    val GaugeValue = TextStyle(color = PerfColors.TextPrimary, fontFamily = ValueFont, fontSize = 40.sp)
-    val GaugeUnit = TextStyle(color = PerfColors.TextPrimary, fontFamily = ValueFont, fontSize = 22.sp)
+    val GaugeValue = TextStyle(
+        color = Color.White,
+        fontFamily = ValueFont,
+        fontSize = 34.sp,
+        fontWeight = FontWeight.Bold,
+    )
+    val GaugeUnit = TextStyle(
+        color = Color.White,
+        fontFamily = ValueFont,
+        fontSize = 18.sp,
+        fontWeight = FontWeight.Bold,
+    )
 
-    val StatValue = TextStyle(color = PerfColors.TextPrimary, fontFamily = ValueFont, fontSize = 24.sp)
+    val StatValue = TextStyle(
+        color = Color.White,
+        fontFamily = ValueFont,
+        fontSize = 22.sp,
+        fontWeight = FontWeight.Bold,
+    )
+    val StatUnit = TextStyle(
+        color = Color.White,
+        fontFamily = ValueFont,
+        fontSize = 16.sp,
+        fontWeight = FontWeight.Bold,
+    )
 
-    val Caption = TextStyle(color = PerfColors.TextSecondary, fontSize = 13.sp)
-    val Legend = TextStyle(color = PerfColors.TextSecondary, fontSize = 13.sp)
-    val AxisLabel = TextStyle(color = PerfColors.TextSecondary, fontSize = 11.sp)
+    val Caption = TextStyle(
+        color = Color.Gray,
+        fontFamily = BodyFont,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.ExtraLight,
+    )
+    val Legend = TextStyle(
+        color = Color.Gray,
+        fontFamily = BodyFont,
+        fontSize = 11.sp,
+        fontWeight = FontWeight.ExtraLight,
+    )
+    val AxisLabel = TextStyle(
+        color = Color.Gray,
+        fontFamily = BodyFont,
+        fontSize = 10.sp,
+        fontWeight = FontWeight.ExtraLight,
+    )
 }
 
 /**
- * Rounded dark card with an uppercase, letter-spaced title.
+ * Dark bordered card with KEY FIGURES header styling.
  * Pass [icon] (e.g. [IconBadge]) to show a leading icon in the header.
  */
 @Composable
@@ -83,19 +144,19 @@ fun PerformanceCard(
 ) {
     Surface(
         modifier = modifier.fillMaxWidth(),
-        shape = RoundedCornerShape(16.dp),
+        shape = RoundedCornerShape(8.dp),
         color = PerfColors.Card,
         border = BorderStroke(1.dp, PerfColors.CardBorder),
     ) {
-        Column(Modifier.padding(20.dp)) {
+        Column(Modifier.padding(16.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (icon != null) {
                     icon()
-                    Spacer(Modifier.width(14.dp))
+                    Spacer(Modifier.width(12.dp))
                 }
                 Text(text = title.uppercase(), style = titleStyle)
             }
-            Spacer(Modifier.height(8.dp))
+            Spacer(Modifier.height(12.dp))
             content()
         }
     }

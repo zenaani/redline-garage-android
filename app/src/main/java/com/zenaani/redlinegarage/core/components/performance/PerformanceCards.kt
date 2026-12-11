@@ -34,20 +34,34 @@ fun AccelerationCard(
     runs: List<AccelerationRun>,
     modifier: Modifier = Modifier,
     featured: AccelerationRun = runs.first(),
-    gaugeProgress: Float = 0.2f,
+    gaugeProgress: Float = if (featured.seconds > 0f) {
+        (1f - ((featured.seconds - 2.5f) / 10f)).coerceIn(0.15f, 1f)
+    } else {
+        0f
+    },
 ) {
     PerformanceCard(title = "Acceleration", modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             MetricList(
-                items = runs.map { MetricItem(it.label, it.seconds.oneDecimal(), "s") },
+                items = runs.map {
+                    MetricItem(
+                        label = it.label,
+                        value = if (it.seconds > 0f) it.seconds.oneDecimal() else "-",
+                        unit = if (it.seconds > 0f) "s" else null,
+                    )
+                },
                 modifier = Modifier.weight(1.3f),
             )
-            Spacer(Modifier.width(24.dp))
-            SegmentedArcGauge(progress = gaugeProgress, modifier = Modifier.weight(1f)) {
+            Spacer(Modifier.width(20.dp))
+            SegmentedArcGauge(
+                progress = gaugeProgress,
+                strokeWidth = 6.dp,
+                modifier = Modifier.weight(1f),
+            ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     ValueWithUnit(
-                        value = featured.seconds.oneDecimal(),
-                        unit = "s",
+                        value = if (featured.seconds > 0f) featured.seconds.oneDecimal() else "-",
+                        unit = if (featured.seconds > 0f) "s" else null,
                         valueStyle = PerfType.GaugeValue,
                         unitStyle = PerfType.GaugeUnit,
                     )
@@ -101,7 +115,7 @@ fun PowerTorqueCard(
                         label = "Power",
                         value = peakPower.y.oneDecimal(),
                         unit = powerUnit,
-                        caption = "@ ${peakPower.x.rpm()} rpm",
+                        caption = if (peakPower.x > 0f) "@ ${peakPower.x.rpm()} rpm" else "",
                     )
                     HairlineDivider(Modifier.padding(vertical = 16.dp))
                 }
@@ -109,7 +123,7 @@ fun PowerTorqueCard(
                     label = "Torque",
                     value = peakTorque.y.oneDecimal(),
                     unit = torqueUnit,
-                    caption = "@ ${peakTorque.x.rpm()} rpm",
+                    caption = if (peakTorque.x > 0f) "@ ${peakTorque.x.rpm()} rpm" else "",
                 )
             }
         }
