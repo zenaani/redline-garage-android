@@ -113,7 +113,6 @@ fun BikeDetailTab(
 enum class BikeDetailTab(val text: String) {
     OVERVIEW("OVERVIEW"),
     PERFORMANCE("PERFORMANCE"),
-    SPECS("SPECS"),
     ACCESSORIES("ACCESSORIES")
 }
 

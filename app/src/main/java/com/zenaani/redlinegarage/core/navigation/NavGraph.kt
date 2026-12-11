@@ -12,6 +12,7 @@ import com.zenaani.redlinegarage.ui.bike.BikeScreen
 import com.zenaani.redlinegarage.ui.home.HomeScreen
 import com.zenaani.redlinegarage.ui.models.ModelsScreen
 import com.zenaani.redlinegarage.ui.search.SearchScreen
+import com.zenaani.redlinegarage.ui.splash.SplashScreen
 
 @Composable
 fun AppNavGraph(
@@ -19,8 +20,18 @@ fun AppNavGraph(
 ) {
     NavHost(
         navController = navController,
-        startDestination = Route.Home,
+        startDestination = Route.Splash,
     ) {
+        composable<Route.Splash> {
+            SplashScreen(
+                onSplashFinished = {
+                    navController.navigate(Route.Home) {
+                        popUpTo<Route.Splash> { inclusive = true }
+                    }
+                }
+            )
+        }
+
         composable<Route.Home> {
             HomeScreen(
                 onItemClick = { navController.navigate(Route.Bike(modelId = it)) },

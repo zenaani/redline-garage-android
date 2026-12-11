@@ -74,22 +74,7 @@ fun TopBannerHome(modifier: Modifier = Modifier, onClick: () -> Unit) {
             modifier = Modifier.padding(start = 8.dp, end = 8.dp, top = 16.dp)
         ) {
 
-            Text(
-                "REDLINE",
-                fontSize = 24.sp,
-                lineHeight = 2.sp,
-                color = Color.White,
-                fontFamily = BodoniModa,
-                fontWeight = FontWeight.Bold
-            )
-
-            Text(
-                "GARAGE",
-                fontSize = 10.sp,
-                color = Color.White,
-                fontWeight = FontWeight.ExtraLight,
-                letterSpacing = 3.sp
-            )
+            RedlineLogo()
             Spacer(modifier = Modifier.height(12.dp))
             Text(
                 "REAL BIKES. REAL NUMBERS",

@@ -55,11 +55,8 @@ import com.zenaani.redlinegarage.core.components.AccessoryCard
 import com.zenaani.redlinegarage.core.components.performance.AccelerationCard
 import com.zenaani.redlinegarage.core.components.performance.AccelerationRun
 import com.zenaani.redlinegarage.core.components.BikeDetailTab
-import com.zenaani.redlinegarage.core.components.DimensionsIcon
 import com.zenaani.redlinegarage.core.components.EngineItemData
 import com.zenaani.redlinegarage.core.components.EngineSpecsGrid
-import com.zenaani.redlinegarage.core.components.SpecCard
-import com.zenaani.redlinegarage.core.components.SpecItem
 import com.zenaani.redlinegarage.core.components.performance.ChartAxis
 import com.zenaani.redlinegarage.core.components.performance.ChartPoint
 import com.zenaani.redlinegarage.core.components.performance.ChartSeries
@@ -261,7 +258,107 @@ fun BikeScreen(viewModel: BikeViewModel = hiltViewModel(), onAccessoryClick: (In
                         Spacer(modifier = Modifier.height(8.dp))
                         when (selectedTab) {
                             BikeDetailTab.OVERVIEW -> {
+                                Column(
+                                    modifier = Modifier.padding(horizontal = 8.dp)
+                                ) {
+                                    Text(
+                                        "Engine Details",
+                                        fontSize = 22.sp,
+                                        color = Color.White,
+                                        fontFamily = BodoniModa,
+                                        fontWeight = FontWeight.SemiBold
+                                    )
+                                    Spacer(modifier = Modifier.height(12.dp))
 
+                                    val engineItems = buildList {
+                                        engineData?.let { engine ->
+                                            add(
+                                                EngineItemData(
+                                                    "Engine Type",
+                                                    engine.engineType.orEmpty()
+                                                )
+                                            )
+                                            add(
+                                                EngineItemData(
+                                                    "Engine Capacity",
+                                                    engine.engineCc?.let { "$it cc" } ?: "N/A"))
+                                            add(
+                                                EngineItemData(
+                                                    "Max Power",
+                                                    engine.maxPowerBhp?.let { "$it bhp" } ?: "N/A"))
+                                            add(
+                                                EngineItemData(
+                                                    "Power RPM",
+                                                    engine.powerRpm?.let { "$it rpm" } ?: "N/A"))
+                                            add(
+                                                EngineItemData(
+                                                    "Max Torque",
+                                                    engine.maxTorqueNm?.let { "$it Nm" } ?: "N/A"))
+                                            add(
+                                                EngineItemData(
+                                                    "Torque RPM",
+                                                    engine.torqueRpm?.let { "$it rpm" } ?: "N/A"))
+                                            add(
+                                                EngineItemData(
+                                                    "Transmission",
+                                                    engine.transmission.orEmpty()
+                                                )
+                                            )
+                                            add(
+                                                EngineItemData(
+                                                    "Kerb Weight",
+                                                    engine.kerbWeightKg?.let { "$it kg" } ?: "N/A"))
+                                            engine.engineLayout?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Engine Layout", it))
+                                            }
+                                            engine.coolingSystem?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Cooling System", it))
+                                            }
+                                            engine.fuelSystem?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Fuel System", it))
+                                            }
+                                            engine.fuelTankCapacityL?.let {
+                                                add(EngineItemData("Fuel Tank", "$it L"))
+                                            }
+                                            performanceData?.mileageKmpl?.let {
+                                                add(EngineItemData("Mileage", "$it km/l"))
+                                            }
+                                            engine.numberOfCylinders?.let {
+                                                add(EngineItemData("Cylinders", it.toString()))
+                                            }
+                                            engine.numberOfValves?.let {
+                                                add(EngineItemData("Valves", it.toString()))
+                                            }
+                                            if (engine.boreMm != null && engine.strokeMm != null) {
+                                                add(
+                                                    EngineItemData(
+                                                        "Bore x Stroke",
+                                                        "${engine.boreMm} x ${engine.strokeMm} mm",
+                                                    )
+                                                )
+                                            }
+                                            engine.compressionRatio?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Compression Ratio", it))
+                                            }
+                                            engine.gearboxType?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Gearbox", it))
+                                            }
+                                            engine.gears?.let {
+                                                add(EngineItemData("Gears", "$it-speed"))
+                                            }
+                                            engine.clutchType?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Clutch", it))
+                                            }
+                                            engine.finalDrive?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Final Drive", it))
+                                            }
+                                            engine.emissionStandard?.takeIf { it.isNotBlank() }?.let {
+                                                add(EngineItemData("Emission Standard", it))
+                                            }
+                                        }
+                                    }
+                                    EngineSpecsGrid(engineItems)
+                                }
                             }
 
                             BikeDetailTab.PERFORMANCE -> {
@@ -357,163 +454,6 @@ fun BikeScreen(viewModel: BikeViewModel = hiltViewModel(), onAccessoryClick: (In
                                     },
                                     yAxis = ChartAxis(min = 0f, max = yMaxBound, step = yStep),
                                 )
-                            }
-
-                            BikeDetailTab.SPECS -> {
-                                //Engine Info
-                                Column(
-                                    modifier = Modifier.padding(horizontal = 8.dp)
-                                ) {
-                                    Text(
-                                        "Engine Details",
-                                        fontSize = 22.sp,
-                                        color = Color.White,
-                                        fontFamily = BodoniModa,
-                                        fontWeight = FontWeight.SemiBold
-                                    )
-                                    Spacer(modifier = Modifier.height(12.dp))
-
-                                    val engineItems = buildList {
-                                        engineData?.let { engine ->
-                                            add(
-                                                EngineItemData(
-                                                    "Engine Type",
-                                                    engine.engineType.orEmpty()
-                                                )
-                                            )
-                                            add(
-                                                EngineItemData(
-                                                    "Engine Capacity",
-                                                    engine.engineCc?.let { "$it cc" } ?: "N/A"))
-                                            add(
-                                                EngineItemData(
-                                                    "Max Power",
-                                                    engine.maxPowerBhp?.let { "$it bhp" } ?: "N/A"))
-                                            add(
-                                                EngineItemData(
-                                                    "Power RPM",
-                                                    engine.powerRpm?.let { "$it rpm" } ?: "N/A"))
-                                            add(
-                                                EngineItemData(
-                                                    "Max Torque",
-                                                    engine.maxTorqueNm?.let { "$it Nm" } ?: "N/A"))
-                                            add(
-                                                EngineItemData(
-                                                    "Torque RPM",
-                                                    engine.torqueRpm?.let { "$it rpm" } ?: "N/A"))
-                                            add(
-                                                EngineItemData(
-                                                    "Transmission",
-                                                    engine.transmission.orEmpty()
-                                                )
-                                            )
-                                            add(
-                                                EngineItemData(
-                                                    "Kerb Weight",
-                                                    engine.kerbWeightKg?.let { "$it kg" } ?: "N/A"))
-                                            engine.engineLayout?.takeIf { it.isNotBlank() }?.let {
-                                                add(EngineItemData("Engine Layout", it))
-                                            }
-                                            engine.coolingSystem?.takeIf { it.isNotBlank() }?.let {
-                                                add(EngineItemData("Cooling System", it))
-                                            }
-                                            engine.fuelSystem?.takeIf { it.isNotBlank() }?.let {
-                                                add(EngineItemData("Fuel System", it))
-                                            }
-                                            engine.numberOfCylinders?.let {
-                                                add(EngineItemData("Cylinders", it.toString()))
-                                            }
-                                            engine.numberOfValves?.let {
-                                                add(EngineItemData("Valves", it.toString()))
-                                            }
-                                            if (engine.boreMm != null && engine.strokeMm != null) {
-                                                add(
-                                                    EngineItemData(
-                                                        "Bore x Stroke",
-                                                        "${engine.boreMm} x ${engine.strokeMm} mm",
-                                                    )
-                                                )
-                                            }
-                                            engine.compressionRatio?.takeIf { it.isNotBlank() }?.let {
-                                                add(EngineItemData("Compression Ratio", it))
-                                            }
-                                            engine.gearboxType?.takeIf { it.isNotBlank() }?.let {
-                                                add(EngineItemData("Gearbox", it))
-                                            }
-                                            engine.gears?.let {
-                                                add(EngineItemData("Gears", "$it-speed"))
-                                            }
-                                            engine.clutchType?.takeIf { it.isNotBlank() }?.let {
-                                                add(EngineItemData("Clutch", it))
-                                            }
-                                            engine.finalDrive?.takeIf { it.isNotBlank() }?.let {
-                                                add(EngineItemData("Final Drive", it))
-                                            }
-                                            engine.emissionStandard?.takeIf { it.isNotBlank() }?.let {
-                                                add(EngineItemData("Emission Standard", it))
-                                            }
-                                        }
-                                    }
-                                    EngineSpecsGrid(engineItems)
-
-                                    Spacer(modifier = Modifier.height(12.dp))
-
-                                    SpecCard(
-                                        title = "Dimensions & Weight",
-                                        icon = DimensionsIcon,
-                                        items = listOf(
-                                            SpecItem("Overall Length", "2,080 mm"),
-                                            SpecItem("Overall Width", "805 mm"),
-                                            SpecItem("Overall Height", "1,055 mm"),
-                                            SpecItem("Wheelbase", "1,406 mm"),
-                                            SpecItem("Seat Height", "799 mm"),
-                                            SpecItem("Kerb Weight", "146 kg"),
-                                        ),
-                                    )
-
-                                    Spacer(modifier = Modifier.height(12.dp))
-
-                                    SpecCard(
-                                        title = "Chassis & Suspension",
-                                        icon = DimensionsIcon,
-                                        items = listOf(
-                                            SpecItem("Front Suspension", "Showa 41 mm USD Forks"),
-                                            SpecItem("Rear Suspension", "Monoshock (Pro-Link)"),
-                                            SpecItem("Front Brake", "310 mm Disc (ABS)"),
-                                            SpecItem("Rear Brake", "240 mm Disc (ABS)"),
-                                        ),
-                                    )
-
-                                    Spacer(modifier = Modifier.height(12.dp))
-
-                                    SpecCard(
-                                        title = "Tyres & Wheels",
-                                        icon = DimensionsIcon,
-                                        items = listOf(
-                                            SpecItem("Front Tyre", "110/70 R17"),
-                                            SpecItem("Rear Tyre", "150/60 R17"),
-                                            SpecItem("Front Wheel", "17 inch"),
-                                            SpecItem("Rear Wheel", "17 inch"),
-                                        ),
-                                    )
-
-                                    Spacer(modifier = Modifier.height(12.dp))
-
-                                    SpecCard(
-                                        title = "Fuel & Capacity",
-                                        icon = DimensionsIcon,
-                                        items = listOf(
-                                            SpecItem(
-                                                "Fuel Tank Capacity",
-                                                engineData?.fuelTankCapacityL?.let { "$it L" } ?: "–",
-                                            ),
-                                            SpecItem(
-                                                "Mileage",
-                                                performanceData?.mileageKmpl?.let { "$it km/l" } ?: "–",
-                                            ),
-                                        ),
-                                    )
-                                }
                             }
 
                             BikeDetailTab.ACCESSORIES -> {
